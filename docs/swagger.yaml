@@ -1,0 +1,256 @@
+basePath: /
+definitions:
+  dto.CreateProductRequest:
+    properties:
+      inStock:
+        example: true
+        type: boolean
+      name:
+        example: Notebook Dell
+        type: string
+      price:
+        example: 2500.5
+        type: number
+    required:
+    - name
+    - price
+    type: object
+  dto.ProductResponse:
+    properties:
+      createdAt:
+        example: "2026-07-15T10:30:00Z"
+        type: string
+      id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      inStock:
+        example: true
+        type: boolean
+      name:
+        example: Notebook Dell
+        type: string
+      price:
+        example: 2500.5
+        type: number
+      updatedAt:
+        example: "2026-07-15T10:30:00Z"
+        type: string
+    type: object
+  dto.UpdateProductRequest:
+    properties:
+      inStock:
+        example: false
+        type: boolean
+      name:
+        example: Notebook Dell XPS
+        type: string
+      price:
+        example: 3000
+        type: number
+    required:
+    - name
+    - price
+    type: object
+  presenter.ErrorResponse:
+    properties:
+      error:
+        example: detalhes do erro
+        type: string
+      message:
+        example: Erro ao processar requisição
+        type: string
+      success:
+        example: false
+        type: boolean
+    type: object
+  presenter.SuccessResponse:
+    properties:
+      data: {}
+      message:
+        example: Operação realizada com sucesso
+        type: string
+      success:
+        example: true
+        type: boolean
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: Uma API REST para gerenciar produtos, desenvolvida em Go com Clean
+    Architecture e DDD
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Product API
+  version: "1.0"
+paths:
+  /api/v1/products:
+    get:
+      consumes:
+      - application/json
+      description: Recupera a lista completa de produtos cadastrados
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/presenter.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.ProductResponse'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+      summary: Lista todos os produtos
+      tags:
+      - Produtos
+    post:
+      consumes:
+      - application/json
+      description: Cria um novo produto no sistema
+      parameters:
+      - description: Dados do produto
+        in: body
+        name: product
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateProductRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/presenter.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.ProductResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+      summary: Cria um novo produto
+      tags:
+      - Produtos
+  /api/v1/products/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Remove um produto do sistema
+      parameters:
+      - description: ID do produto
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+      summary: Deleta um produto
+      tags:
+      - Produtos
+    get:
+      consumes:
+      - application/json
+      description: Recupera os detalhes de um produto específico
+      parameters:
+      - description: ID do produto
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/presenter.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.ProductResponse'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+      summary: Obtém um produto pelo ID
+      tags:
+      - Produtos
+    put:
+      consumes:
+      - application/json
+      description: Atualiza os dados de um produto existente
+      parameters:
+      - description: ID do produto
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Novos dados do produto
+        in: body
+        name: product
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateProductRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/presenter.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.ProductResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+      summary: Atualiza um produto
+      tags:
+      - Produtos
+schemes:
+- http
+swagger: "2.0"
